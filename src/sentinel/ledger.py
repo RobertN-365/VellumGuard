@@ -48,9 +48,7 @@ def build_checkpoint_payload(
     signer_public_key: str,
 ) -> str:
     """Return canonical checkpoint payload string for signing/verification."""
-    return (
-        f"{row_count}|{last_hash}|{signer_public_key}"
-    )
+    return f"{row_count}|{last_hash}|{signer_public_key}"
 
 
 class AuditLedger:

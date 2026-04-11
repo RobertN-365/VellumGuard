@@ -35,11 +35,13 @@ def keygen() -> None:
 
     # Extract the raw 32-byte seed from the private key
     from cryptography.hazmat.primitives.serialization import Encoding, NoEncryption, PrivateFormat
+
     raw_seed = private_key.private_bytes(Encoding.Raw, PrivateFormat.Raw, NoEncryption())
     hex_seed = raw_seed.hex()
 
     # Public key for reference (e.g. for a verifier service)
     from cryptography.hazmat.primitives.serialization import PublicFormat
+
     raw_pub = public_key.public_bytes(Encoding.Raw, PublicFormat.Raw)
     hex_pub = raw_pub.hex()
 

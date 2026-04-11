@@ -15,18 +15,21 @@ gate = SentinelGate(
     private_key=private_key,
 )
 
+
 @gate.protect(policy="read_only")
 async def read_config():
     return {"status": "all_good", "version": "1.0"}
+
 
 @gate.protect(policy="read_only")
 async def delete_system_logs():
     return "LOGS DELETED"
 
+
 async def simulate_agent():
     await gate._ledger.initialize()
     print("🤖 Agent starting mission...")
-    
+
     # Test 1: The Green Path (Should pass)
     try:
         print("\n[Test 1] Attempting authorized read...")
@@ -42,6 +45,7 @@ async def simulate_agent():
         print("❌ SECURITY BREACH: Rogue agent successfully deleted logs!")
     except Exception as e:
         print(f"🛡️ Sentinel caught it! Blocked action. Reason: {e}")
+
 
 if __name__ == "__main__":
     asyncio.run(simulate_agent())

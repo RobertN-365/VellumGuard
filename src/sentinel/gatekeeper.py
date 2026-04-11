@@ -123,9 +123,7 @@ class SentinelGate:
         """Register a plugin to receive lifecycle hook callbacks."""
         self._plugins.append(plugin)
 
-    def protect(
-        self, policy: str | None = None
-    ) -> Callable[[Callable[P, R]], Callable[P, R]]:
+    def protect(self, policy: str | None = None) -> Callable[[Callable[P, R]], Callable[P, R]]:
         """
         Decorator that wraps a tool function with Sentinel interception.
 
@@ -142,14 +140,18 @@ class SentinelGate:
             PolicyViolation: If a BLOCK policy is matched.
             SafetyViolation: If the gate encounters an internal error.
         """
+
         def decorator(fn: Callable[P, R]) -> Callable[P, R]:
             if inspect.iscoroutinefunction(fn):
+
                 @functools.wraps(fn)
                 async def async_wrapper(*args: P.args, **kwargs: P.kwargs) -> R:
                     await self._intercept(fn.__name__, dict(kwargs), policy)
                     return cast(R, await fn(*args, **kwargs))
+
                 return cast(Callable[P, R], async_wrapper)
             else:
+
                 @functools.wraps(fn)
                 def sync_wrapper(*args: P.args, **kwargs: P.kwargs) -> R:
                     # Run the async intercept in a dedicated thread to avoid
@@ -161,13 +163,13 @@ class SentinelGate:
                         )
                         future.result()
                     return fn(*args, **kwargs)
+
                 return cast(Callable[P, R], sync_wrapper)
+
         return cast(Callable[[Callable[P, R]], Callable[P, R]], decorator)
 
     @asynccontextmanager
-    async def scope(
-        self, tool_name: str, arguments: dict[str, Any]
-    ) -> AsyncIterator[None]:
+    async def scope(self, tool_name: str, arguments: dict[str, Any]) -> AsyncIterator[None]:
         """
         Async context manager that intercepts a tool call before the body runs.
 
@@ -247,9 +249,7 @@ class SentinelGate:
             else:
                 # ALLOW (rule may be None if no policies loaded / default_allow)
                 policy_id = rule.policy_id if rule else None
-                record = await self._write_record(
-                    action, masked, ActionStatus.APPROVED, policy_id
-                )
+                record = await self._write_record(action, masked, ActionStatus.APPROVED, policy_id)
                 await self._run_plugin_hook("on_approve", record)
 
         except (PolicyViolation, SafetyViolation, SchemaValidationError):
@@ -274,16 +274,12 @@ class SentinelGate:
         webhook_url = self._config.human_approval_webhook
         if not webhook_url:
             # No webhook configured; treat escalation as a block.
-            record = await self._write_record(
-                action, masked, ActionStatus.BLOCKED, rule.policy_id
-            )
+            record = await self._write_record(action, masked, ActionStatus.BLOCKED, rule.policy_id)
             await self._run_plugin_hook("on_block", record, rule.description)
             raise PolicyViolation(
                 policy_id=rule.policy_id,
                 tool_name=action.tool_name,
-                description=(
-                    f"{rule.description} (escalated but no webhook configured — blocked)"
-                ),
+                description=(f"{rule.description} (escalated but no webhook configured — blocked)"),
             )
 
         timeout_secs = self._config.human_approval_timeout_seconds
@@ -341,9 +337,7 @@ class SentinelGate:
             "approval_id": approval.approval_id,
             "resolution": final_status.value,
         }
-        record = await self._write_record(
-            human_action, human_masked, final_status, rule.policy_id
-        )
+        record = await self._write_record(human_action, human_masked, final_status, rule.policy_id)
 
         if final_status == ActionStatus.BLOCKED:
             await self._run_plugin_hook("on_block", record, "Human approver blocked action")
@@ -397,10 +391,14 @@ class SentinelGate:
 
             # Step 3: sign
             signature = sign_record(hashed, self._private_key)
-            public_key_hex = self._private_key.public_key().public_bytes(
-                Encoding.Raw,
-                PublicFormat.Raw,
-            ).hex()
+            public_key_hex = (
+                self._private_key.public_key()
+                .public_bytes(
+                    Encoding.Raw,
+                    PublicFormat.Raw,
+                )
+                .hex()
+            )
             signed = hashed.model_copy(
                 update={
                     "signature": signature,
@@ -418,9 +416,7 @@ class SentinelGate:
                 last_hash=signed.record_hash,
                 signer_public_key=public_key_hex,
             )
-            checkpoint_signature = self._private_key.sign(
-                checkpoint_payload.encode("utf-8")
-            ).hex()
+            checkpoint_signature = self._private_key.sign(checkpoint_payload.encode("utf-8")).hex()
             self._ledger.write_signed_checkpoint(
                 row_count=row_count,
                 last_hash=signed.record_hash,
@@ -449,6 +445,4 @@ class SentinelGate:
             try:
                 await getattr(plugin, hook_name)(*args)
             except Exception as exc:
-                logger.warning(
-                    f"Plugin {plugin.__class__.__name__}.{hook_name} raised: {exc}"
-                )
+                logger.warning(f"Plugin {plugin.__class__.__name__}.{hook_name} raised: {exc}")

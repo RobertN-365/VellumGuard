@@ -47,9 +47,7 @@ async def seed_ledger() -> None:
 def tamper_with_raw_sql() -> None:
     """Mutate one row directly in SQLite using raw SQL."""
     with sqlite3.connect(LEDGER_PATH) as db:
-        db.execute(
-            "UPDATE audit_records SET tool_name = 'evil_tool' WHERE rowid = 2"
-        )
+        db.execute("UPDATE audit_records SET tool_name = 'evil_tool' WHERE rowid = 2")
         db.commit()
 
 

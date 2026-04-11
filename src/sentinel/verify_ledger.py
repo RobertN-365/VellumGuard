@@ -60,8 +60,7 @@ def _load_checkpoint(ledger_path: str) -> dict[str, Any]:
     path = _checkpoint_path_for_ledger(ledger_path)
     if not path.exists():
         raise RuntimeError(
-            f"Missing checkpoint file: {path}. "
-            "Cannot verify rollback/replacement protection."
+            f"Missing checkpoint file: {path}. Cannot verify rollback/replacement protection."
         )
     with path.open("r", encoding="utf-8") as fh:
         payload = json.load(fh)
@@ -81,8 +80,7 @@ async def _resolve_table_name(db: aiosqlite.Connection) -> str:
             if row:
                 return table
     raise RuntimeError(
-        "No supported audit table found. Expected one of: "
-        + ", ".join(_SUPPORTED_TABLES)
+        "No supported audit table found. Expected one of: " + ", ".join(_SUPPORTED_TABLES)
     )
 
 

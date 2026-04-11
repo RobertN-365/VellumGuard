@@ -30,8 +30,7 @@ def _all_typed(node: ast.FunctionDef | ast.AsyncFunctionDef) -> tuple[bool, str 
     for arg in args.kwonlyargs:
         if arg.annotation is None:
             return False, (
-                f"Missing annotation for kw-only parameter '{arg.arg}' "
-                f"on function '{node.name}'"
+                f"Missing annotation for kw-only parameter '{arg.arg}' on function '{node.name}'"
             )
 
     if args.vararg is not None and args.vararg.annotation is None:

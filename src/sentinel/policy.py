@@ -59,9 +59,7 @@ class PolicyEngine:
         self._rules.sort(key=lambda r: r.priority, reverse=True)
         logger.debug(f"Loaded {len(raw_rules)} policies from {path}")
 
-    def evaluate(
-        self, action: ActionRequest
-    ) -> tuple[PolicyEffect, PolicyRule | None]:
+    def evaluate(self, action: ActionRequest) -> tuple[PolicyEffect, PolicyRule | None]:
         """
         Evaluate an ActionRequest against all loaded rules.
 
@@ -91,13 +89,9 @@ class PolicyEngine:
         if not rule.conditions:
             # A rule with no conditions is a catch-all — always matches.
             return True
-        return all(
-            self._condition_matches(action, cond) for cond in rule.conditions
-        )
+        return all(self._condition_matches(action, cond) for cond in rule.conditions)
 
-    def _condition_matches(
-        self, action: ActionRequest, condition: PolicyCondition
-    ) -> bool:
+    def _condition_matches(self, action: ActionRequest, condition: PolicyCondition) -> bool:
         """Resolve the field path and test it against the condition."""
         value = self._resolve_field(action, condition.field)
         return self._matches_condition(value, condition)
@@ -123,9 +117,7 @@ class PolicyEngine:
         # Top-level ActionRequest fields
         return getattr(action, parts[0], None)
 
-    def _matches_condition(
-        self, value: Any, condition: PolicyCondition
-    ) -> bool:
+    def _matches_condition(self, value: Any, condition: PolicyCondition) -> bool:
         """
         Test a resolved field value against a PolicyCondition.
 
@@ -172,7 +164,5 @@ class PolicyEngine:
             except (TypeError, ValueError):
                 return False
 
-        logger.warning(
-            f"Unknown policy operator '{op}' — treating as non-match (fail-safe)."
-        )
+        logger.warning(f"Unknown policy operator '{op}' — treating as non-match (fail-safe).")
         return False

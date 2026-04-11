@@ -95,9 +95,7 @@ class SchemaValidationError(SentinelError):
     """
 
     def __init__(self, tool_name: str, pydantic_errors: str) -> None:
-        super().__init__(
-            f"Tool '{tool_name}' called with invalid arguments: {pydantic_errors}"
-        )
+        super().__init__(f"Tool '{tool_name}' called with invalid arguments: {pydantic_errors}")
         self.tool_name = tool_name
         self.pydantic_errors = pydantic_errors
 

@@ -17,6 +17,7 @@ from sentinel.masking import mask_arguments
 # 1. Blocked tool raises PolicyViolation with correct policy_id
 # ---------------------------------------------------------------------------
 
+
 async def test_blocked_tool_raises_policy_violation(ephemeral_gate: SentinelGate) -> None:
     """A tool matching no_destructive_deletes must raise PolicyViolation."""
     ephemeral_gate._policy_engine.load_from_yaml("policies/defaults.yaml")
@@ -36,6 +37,7 @@ async def test_blocked_tool_raises_policy_violation(ephemeral_gate: SentinelGate
 # 2. Internal gate error triggers SafetyViolation (fail-safe guarantee)
 # ---------------------------------------------------------------------------
 
+
 async def test_gate_internal_error_raises_safety_violation(
     ephemeral_gate: SentinelGate, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -43,6 +45,7 @@ async def test_gate_internal_error_raises_safety_violation(
     If the ledger fails mid-intercept, the action must be blocked via SafetyViolation,
     never silently allowed.
     """
+
     async def _exploding_append(_record: object) -> None:
         raise RuntimeError("disk full — simulated failure")
 
@@ -61,6 +64,7 @@ async def test_gate_internal_error_raises_safety_violation(
 # ---------------------------------------------------------------------------
 # 3. API keys are never stored in the ledger
 # ---------------------------------------------------------------------------
+
 
 async def test_api_key_not_stored_in_ledger(ephemeral_gate: SentinelGate) -> None:
     """Sensitive arguments must be redacted before any ledger write."""
@@ -84,6 +88,7 @@ async def test_api_key_not_stored_in_ledger(ephemeral_gate: SentinelGate) -> Non
 # 4. Original arguments dict is never mutated by masking
 # ---------------------------------------------------------------------------
 
+
 def test_original_arguments_unmodified() -> None:
     """mask_arguments must return a deep copy; the original must be unchanged."""
     original: dict[object, object] = {
@@ -97,6 +102,7 @@ def test_original_arguments_unmodified() -> None:
         },
     }
     import copy
+
     snapshot = copy.deepcopy(original)
 
     result = mask_arguments(original)  # type: ignore[arg-type]
@@ -115,6 +121,7 @@ def test_original_arguments_unmodified() -> None:
 # 5. Sync (non-async) tools are intercepted and recorded
 # ---------------------------------------------------------------------------
 
+
 async def test_sync_tool_intercepted(ephemeral_gate: SentinelGate) -> None:
     """A synchronous tool wrapped with @gate.protect must have its call recorded."""
     ran = False
@@ -131,12 +138,14 @@ async def test_sync_tool_intercepted(ephemeral_gate: SentinelGate) -> None:
 
     last_hash = await ephemeral_gate._ledger.get_last_hash()
     from sentinel.crypto import GENESIS_HASH
+
     assert last_hash != GENESIS_HASH  # A record was written
 
 
 # ---------------------------------------------------------------------------
 # 6. Async tools are intercepted and recorded
 # ---------------------------------------------------------------------------
+
 
 async def test_async_tool_intercepted(ephemeral_gate: SentinelGate) -> None:
     """An async tool wrapped with @gate.protect must have its call recorded."""
@@ -154,12 +163,14 @@ async def test_async_tool_intercepted(ephemeral_gate: SentinelGate) -> None:
 
     last_hash = await ephemeral_gate._ledger.get_last_hash()
     from sentinel.crypto import GENESIS_HASH
+
     assert last_hash != GENESIS_HASH
 
 
 # ---------------------------------------------------------------------------
 # 7. Tool body never executes before the audit record is written
 # ---------------------------------------------------------------------------
+
 
 async def test_tool_never_executes_before_record_written(
     ephemeral_gate: SentinelGate, monkeypatch: pytest.MonkeyPatch

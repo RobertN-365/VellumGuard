@@ -34,10 +34,9 @@ def test_gate_overhead_slo(
     latency stays well under the 5ms SLO. A regression that pushes mean above
     5ms will fail CI and must be investigated before merging.
     """
+
     def run() -> None:
-        asyncio.get_event_loop().run_until_complete(
-            _noop_intercept(ephemeral_gate)
-        )
+        asyncio.get_event_loop().run_until_complete(_noop_intercept(ephemeral_gate))
 
     result = benchmark(run)
 
