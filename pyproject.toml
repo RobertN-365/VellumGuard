@@ -1,0 +1,55 @@
+[project]
+name = "vellumguard"
+version = "0.1.0"
+description = "VellumGuard: a cryptographically signed audit and safety layer for AI agents."
+readme = "README.md"
+requires-python = ">=3.12"
+authors = [{ name = "Sentinel Contributors" }]
+dependencies = [
+    "pydantic>=2.10.0",       # Data validation & SecretStr masking
+    "cryptography>=42.0.0",   # Ed25519 signing
+    "aiosqlite>=0.20.0",      # Async SQLite ledger
+    "loguru>=0.7.2",          # Structured logging
+    "typer>=0.12.0",          # CLI framework
+    "pyyaml>=6.0.0",          # Policy file loading
+    "httpx>=0.27.0",          # Human-in-the-loop webhook POSTs
+]
+
+[project.scripts]
+sentinel = "sentinel.cli:main"
+vellumguard = "sentinel.cli:main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/sentinel"]
+
+[dependency-groups]
+dev = [
+    "pytest>=8.0.0",
+    "pytest-asyncio>=0.23.0",
+    "pytest-benchmark>=4.0.0",
+    "ruff>=0.9.0",
+    "mypy>=1.10.0",
+    "bandit>=1.8.0",
+    "types-PyYAML>=6.0.0",
+]
+
+[tool.mypy]
+strict = true
+python_version = "3.12"
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "S", "B", "A"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S101", "S105", "S106", "S108", "F841"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"

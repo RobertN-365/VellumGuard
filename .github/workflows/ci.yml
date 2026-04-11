@@ -1,0 +1,41 @@
+name: VellumGuard CI
+
+on: [push, pull_request]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up uv
+        uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+
+      - name: Install dependencies
+        run: uv sync --all-extras
+
+      - name: Lint & Format (Ruff)
+        run: uv run ruff check . && uv run ruff format --check .
+
+      - name: Type Check (mypy)
+        run: uv run mypy src/sentinel
+
+      - name: Security Scan (bandit)
+        run: uv run bandit -r src/sentinel -ll
+
+      - name: Run Safety Tests
+        run: uv run pytest tests/test_safety_logic.py -v
+
+      - name: Run Ledger Integrity Tests
+        run: uv run pytest tests/test_ledger_integrity.py -v
+
+      - name: Run Performance SLO Benchmarks
+        run: uv run pytest tests/test_performance.py --benchmark-max-time=10
+
+      - name: Run Attack Surface Security Tests
+        run: uv run pytest tests/test_full_attack_surface_pytest.py -v
+
+      - name: Verify Audit Ledger (offline integrity check)
+        run: uv run python -m sentinel.verify_ledger --ledger sentinel_test.db

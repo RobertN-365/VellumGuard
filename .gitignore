@@ -1,0 +1,29 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+
+# Virtual environments
+.venv/
+
+# Tool caches
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.benchmarks/
+
+# Local test artifacts and temp data
+*.db
+*.db-shm
+*.db-wal
+*.checkpoint.json
+tests/.tmp_*/
+
+# Build artifacts
+dist/
+build/
+*.egg-info/
+
+# VS Code
+.vscode/
