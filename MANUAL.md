@@ -303,6 +303,45 @@ Fix:
 2. Retry command.
 3. Use isolated temp dirs in tests.
 
+### CI: red cross on GitHub commit status
+
+Symptom:
+
+1. GitHub shows a failed workflow with a red cross on a commit.
+
+Fast diagnosis:
+
+```bash
+gh run list --workflow "VellumGuard CI" --limit 5
+gh run view <run-id> --log-failed
+```
+
+Common causes and fixes:
+
+1. Ruff format check fails with lines like "Would reformat ...".
+2. Fix by running local formatting and pushing:
+
+```bash
+uv run ruff format .
+uv run ruff format --check .
+uv run ruff check .
+git add -A
+git commit -m "Apply Ruff formatting"
+git push
+```
+
+3. Offline verifier step fails because the target ledger file is missing or not initialized.
+4. Fix by ensuring CI creates a valid signed sample ledger before running:
+
+```bash
+uv run python -m sentinel.verify_ledger --ledger sentinel_test.db
+```
+
+Operational notes:
+
+1. Historical failed runs remain visible in GitHub; this is expected.
+2. Confirm health by checking the latest run on main, not older release-tag runs.
+
 ## Security Notes
 
 1. VellumGuard is fail-safe by design: internal gate errors block actions.
