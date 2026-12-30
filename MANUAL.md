@@ -24,10 +24,13 @@ This manual explains how to install, configure, run, operate, and troubleshoot V
 
 ## Installation
 
-### Option A: Package install
+### Option A: Package install (from GitHub release tag)
 
 ```bash
-pip install sentinel-guard
+# Not yet published on PyPI as of v0.1.0
+uv add "vellumguard @ git+https://github.com/RobertN-365/VellumGuard.git@v0.1.0"
+# or
+pip install "git+https://github.com/RobertN-365/VellumGuard.git@v0.1.0"
 ```
 
 ### Option B: Work inside this repository

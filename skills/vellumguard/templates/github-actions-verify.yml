@@ -1,0 +1,36 @@
+# Optional CI workflow template for repositories that already include VellumGuard
+# in their project dependencies (this template does not add external GitHub installs).
+name: VellumGuard Audit Verification
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  verify-audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up uv
+        uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+
+      - name: Install dependencies
+        run: uv sync --all-extras
+
+      - name: Validate YAML policies
+        run: |
+          uv run python skills/vellumguard/scripts/validate_policy.py \
+            policies/defaults.yaml
+
+      - name: Create signed smoke ledger
+        run: |
+          uv run python skills/vellumguard/scripts/create_smoke_ledger.py \
+            --output /tmp/vellumguard_smoke.db
+
+      - name: Verify smoke ledger integrity (expect exit 0)
+        run: |
+          uv run sentinel verify --ledger /tmp/vellumguard_smoke.db
