@@ -1,0 +1,52 @@
+# Strict default-deny starter policy for VellumGuard (recommended production baseline).
+# Rules are evaluated in descending priority order; first matching rule wins.
+# Supported operators: eq, neq, contains, matches (regex), in, gt, lt
+# Effects: allow, block, escalate
+#
+# NOTE: PolicyEngine.evaluate() returns ALLOW when no rule matches.
+# Keeping the catch-all default_block rule at priority 1 enforces default-deny.
+
+- policy_id: "block_destructive_tools"
+  description: "Block tools whose names imply deletion, dropping, truncation, or removal."
+  effect: block
+  priority: 1000
+  conditions:
+    - field: "tool_name"
+      operator: "matches"
+      value: "(?i)(delete|drop|truncate|remove)"
+
+- policy_id: "allow_read_only_tools"
+  description: "Explicitly allow approved read-only tools."
+  effect: allow
+  priority: 500
+  conditions:
+    - field: "tool_name"
+      operator: "in"
+      value: ["read_file", "list_files", "search_docs"]
+
+- policy_id: "allow_internal_http"
+  description: "Allow HTTP requests strictly to internal allowlisted hostnames."
+  effect: allow
+  priority: 400
+  conditions:
+    - field: "tool_name"
+      operator: "eq"
+      value: "http_request"
+    - field: "arguments.url"
+      operator: "matches"
+      value: "^https://internal\\.example\\.com(/|$)"
+
+- policy_id: "escalate_payments"
+  description: "Escalate payment operations for human approval (blocks if no webhook/resolver)."
+  effect: escalate
+  priority: 300
+  conditions:
+    - field: "tool_name"
+      operator: "in"
+      value: ["process_payment", "initiate_transfer", "refund_order"]
+
+- policy_id: "default_block"
+  description: "Deny all unmatched tool calls (explicit default-deny baseline)."
+  effect: block
+  priority: 1
+  conditions: []

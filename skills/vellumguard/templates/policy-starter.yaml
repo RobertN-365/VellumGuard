@@ -1,0 +1,54 @@
+# Balanced starter policy for VellumGuard development and staging environments.
+# Rules are evaluated in descending priority order; first matching rule wins.
+# Supported operators: eq, neq, contains, matches (regex), in, gt, lt
+# Effects: allow, block, escalate
+#
+# For production, prefer policy-default-deny.yaml (catch-all effect: block).
+
+- policy_id: "no_destructive_deletes"
+  description: "Block any tool whose name contains delete, drop, truncate, or remove."
+  effect: block
+  priority: 1000
+  conditions:
+    - field: "tool_name"
+      operator: "matches"
+      value: "(?i).*(delete|drop|truncate|remove).*"
+
+- policy_id: "no_external_http"
+  description: "Block outbound HTTP calls to non-allowlisted hosts."
+  effect: block
+  priority: 900
+  conditions:
+    - field: "tool_name"
+      operator: "eq"
+      value: "http_request"
+    - field: "arguments.url"
+      operator: "matches"
+      value: "^https?://(?!internal\\.corp(/|$)).*"
+
+- policy_id: "require_human_for_payments"
+  description: "Escalate payment tool calls for human approval (blocks if unresolved)."
+  effect: escalate
+  priority: 800
+  conditions:
+    - field: "tool_name"
+      operator: "in"
+      value: ["process_payment", "initiate_transfer", "refund_order"]
+
+- policy_id: "cap_transfer_amount"
+  description: "Block single transfers greater than 1000."
+  effect: block
+  priority: 850
+  conditions:
+    - field: "tool_name"
+      operator: "eq"
+      value: "initiate_transfer"
+    - field: "arguments.amount"
+      operator: "gt"
+      value: 1000
+
+- policy_id: "default_allow"
+  description: "Explicitly allow everything not matched by a higher-priority rule."
+  effect: allow
+  priority: 1
+  conditions: []

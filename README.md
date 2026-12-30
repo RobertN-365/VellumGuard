@@ -10,13 +10,23 @@ it to an immutable SQLite ledger before execution proceeds.
 - User Manual: [MANUAL.md](MANUAL.md)
 - Technical Specification: [TECHNICAL_SPECIFICATION.md](TECHNICAL_SPECIFICATION.md)
 
+## Agent Skill (Agensi.io)
+
+A standalone `SKILL.md` companion package is available on Agensi.io:
+**https://www.agensi.io/skills/vellumguard**
+
+It covers YAML policy authoring & validation (`scripts/validate_policy.py`), pure-stdlib read-only SQLite ledger inspection (`scripts/inspect_ledger.py`), and threat-model reviews — plus optional guidance for projects already using VellumGuard (`skills/vellumguard/`). *(Note: an agent skill provides advisory developer workflows, not native runtime tool interception inside coding-agent harnesses.)*
+
 ## 📦 Installation
 
 ```bash
-pip install vellumguard
+# Not yet published on PyPI as of v0.1.0 — install pinned from GitHub
+uv add "vellumguard @ git+https://github.com/RobertN-365/VellumGuard.git@v0.1.0"
+# or
+pip install "git+https://github.com/RobertN-365/VellumGuard.git@v0.1.0"
 
-# Run the CLI instantly without installing
-uvx --from vellumguard sentinel --help
+# Run the CLI after installing
+sentinel --help
 ```
 
 ## ⚡ Quick Start
